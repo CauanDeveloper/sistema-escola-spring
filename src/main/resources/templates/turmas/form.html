@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nova turma')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('turmas')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <a th:href="@{/turmas}" class="ui-anim ui-muted group inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-[var(--text)]">
+            <svg th:replace="~{fragments/icones :: voltar('size-4 transition group-hover:-translate-x-1')}"></svg> Voltar para turmas
+        </a>
+
+        <div class="ui-anim mt-5 flex items-center gap-4" style="--i: 1">
+            <span class="ui-tile ui-tom-amber size-12">
+                <svg th:replace="~{fragments/icones :: turma('size-6')}"></svg>
+            </span>
+            <div>
+                <h1 class="ui-display text-3xl font-extrabold">Cadastrar turma</h1>
+                <p class="ui-muted mt-0.5 text-sm">Defina o nome, o turno e o professor responsável.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/turmas}" th:object="${turma}" method="post" class="ui-anim ui-card mt-8" style="--i: 2">
+
+            <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
+                <div class="sm:col-span-2">
+                    <label for="nome" class="ui-label">Nome da turma <span style="color: var(--red)">*</span></label>
+                    <input th:field="*{nome}" id="nome" type="text" required autofocus placeholder="Ex.: 3º Ano A" class="ui-input">
+                </div>
+
+                <!-- Turno em formato de "botões" -->
+                <fieldset class="sm:col-span-2">
+                    <legend class="ui-label">Turno</legend>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label th:each="opcao : ${ {'Manhã', 'Tarde', 'Noite'} }" class="ui-chip">
+                            <input type="radio" th:field="*{turno}" th:value="${opcao}" class="sr-only">
+                            <th:block th:if="${opcao == 'Manhã'}"><svg th:replace="~{fragments/icones :: sol('size-4')}"></svg></th:block>
+                            <th:block th:if="${opcao == 'Tarde'}"><svg th:replace="~{fragments/icones :: relogio('size-4')}"></svg></th:block>
+                            <th:block th:if="${opcao == 'Noite'}"><svg th:replace="~{fragments/icones :: lua('size-4')}"></svg></th:block>
+                            <span th:text="${opcao}">Turno</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="sm:col-span-2">
+                    <label for="professorId" class="ui-label">Professor responsável</label>
+                    <select id="professorId" name="professorId" class="ui-input">
+                        <option value="">Sem professor</option>
+                        <option th:each="p : ${professores}" th:value="${p.id}"
+                                th:text="${p.nome} + (${p.disciplina != null and !#strings.isEmpty(p.disciplina)} ? ' · ' + ${p.disciplina} : '')">Professor</option>
+                    </select>
+                    <p th:if="${#lists.isEmpty(professores)}" class="ui-muted mt-2 text-xs">
+                        Nenhum professor cadastrado.
+                        <a th:href="@{/professores/novo}" class="ui-primary-text font-semibold hover:underline hover:underline-offset-4">Cadastrar professor</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="ui-card-foot flex flex-col-reverse gap-3 px-6 py-4 sm:flex-row sm:justify-end sm:px-8">
+                <a th:href="@{/turmas}" class="ui-btn ui-btn-secondary">Cancelar</a>
+                <button type="submit" class="ui-btn ui-btn-primary">
+                    <svg th:replace="~{fragments/icones :: check('size-4')}"></svg> Salvar turma
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

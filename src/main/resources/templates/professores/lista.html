@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Professores')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('professores')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="ui-anim">
+                <span class="ui-badge ui-tom-green">
+                    <svg th:replace="~{fragments/icones :: professor('size-3.5')}"></svg> Professores
+                </span>
+                <h1 class="ui-display mt-3 text-3xl font-extrabold sm:text-4xl">Professores</h1>
+                <p class="ui-muted mt-1.5 text-sm">
+                    <span class="font-semibold" style="color: var(--text)" th:text="${#lists.size(professores)}">0</span> professor(es) cadastrado(s)
+                </p>
+            </div>
+            <a th:href="@{/professores/novo}" class="ui-anim ui-btn ui-btn-primary" style="--i: 1">
+                <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar professor
+            </a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <section class="ui-anim ui-card overflow-hidden" style="--i: 2">
+
+            <!-- Busca -->
+            <div class="ui-card-head p-4">
+                <div class="relative max-w-sm">
+                    <svg th:replace="~{fragments/icones :: busca('ui-campo-icone size-4')}"></svg>
+                    <input type="search" data-filtro="#tabela-professores" placeholder="Buscar por nome ou disciplina..."
+                           class="ui-input ui-input-icone ui-input-sm">
+                </div>
+            </div>
+
+            <!-- Tabela -->
+            <div th:if="${!#lists.isEmpty(professores)}" class="overflow-x-auto">
+                <table id="tabela-professores" class="ui-table w-full text-left text-sm">
+                    <thead>
+                        <tr>
+                            <th class="px-6 py-3">Professor</th>
+                            <th class="px-6 py-3">Disciplina</th>
+                            <th class="px-6 py-3">Turmas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p, s : ${professores}" data-item class="ui-anim" th:style="'--i:' + ${s.index + 3}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="ui-avatar ui-tom-green size-9 text-sm"
+                                          th:text="${#strings.toUpperCase(#strings.substring(p.nome, 0, 1))}">P</span>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold" th:text="${p.nome}">Nome</p>
+                                        <p class="ui-subtle text-xs" th:text="${p.email != null and !#strings.isEmpty(p.email)} ? ${p.email} : '—'">email</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <span th:if="${p.disciplina != null and !#strings.isEmpty(p.disciplina)}" th:text="${p.disciplina}" class="ui-badge ui-tom-green">Matemática</span>
+                                <span th:if="${p.disciplina == null or #strings.isEmpty(p.disciplina)}" class="ui-subtle">—</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span th:each="t : ${p.turmas}" th:text="${t.nome}" class="ui-badge ui-tom-amber">Turma</span>
+                                    <span th:if="${#lists.isEmpty(p.turmas)}" class="ui-badge ui-tom-neutro">Nenhuma</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Lista vazia -->
+            <div th:if="${#lists.isEmpty(professores)}" class="px-6 py-16 text-center">
+                <span class="ui-anim-escala ui-tile ui-tom-green mx-auto size-14">
+                    <svg th:replace="~{fragments/icones :: professor('size-7')}"></svg>
+                </span>
+                <h3 class="ui-display mt-4 text-lg font-bold">Nenhum professor ainda</h3>
+                <p class="ui-muted mt-1 text-sm">Cadastre os professores para atribuí-los às turmas.</p>
+                <a th:href="@{/professores/novo}" class="ui-btn ui-btn-primary mt-6">
+                    <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar professor
+                </a>
+            </div>
+        </section>
+    </div>
+</main>
+
+</body>
+</html>

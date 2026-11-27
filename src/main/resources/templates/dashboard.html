@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('dashboard')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <!-- Título -->
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="ui-anim">
+                <span class="ui-badge ui-tom-primary">
+                    <svg th:replace="~{fragments/icones :: brilho('size-3.5')}"></svg> Dashboard
+                </span>
+                <h1 class="ui-display mt-3 text-3xl font-extrabold sm:text-4xl">
+                    Olá, <span class="ui-gradient-text" th:text="${session.usuarioNome}">Usuário</span>!
+                </h1>
+                <p class="ui-muted mt-1.5 text-sm">Aqui está o resumo da escola.</p>
+            </div>
+            <div class="ui-anim flex flex-wrap gap-2.5" style="--i: 1">
+                <a th:href="@{/alunos/novo}" class="ui-btn ui-btn-primary">
+                    <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Novo aluno
+                </a>
+                <a th:href="@{/turmas/novo}" class="ui-btn ui-btn-secondary">
+                    <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Nova turma
+                </a>
+            </div>
+        </div>
+
+        <!-- Cartões com os totais -->
+        <div class="mt-9 grid gap-5 sm:grid-cols-3">
+            <a th:href="@{/alunos}" class="ui-anim group ui-card ui-card-hover relative overflow-hidden p-6" style="--i: 2">
+                <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style="background: var(--primary-soft)"></div>
+                <div class="relative flex items-center justify-between">
+                    <span class="ui-tile ui-tom-primary size-12">
+                        <svg th:replace="~{fragments/icones :: aluno('size-6')}"></svg>
+                    </span>
+                    <svg th:replace="~{fragments/icones :: seta('ui-subtle size-4 transition duration-300 group-hover:translate-x-1')}"></svg>
+                </div>
+                <p class="ui-display relative mt-6 text-5xl font-extrabold" data-contar th:text="${totalAlunos}">0</p>
+                <p class="ui-muted relative mt-1 text-sm font-medium">Alunos</p>
+            </a>
+
+            <a th:href="@{/professores}" class="ui-anim group ui-card ui-card-hover relative overflow-hidden p-6" style="--i: 3">
+                <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style="background: var(--green-soft)"></div>
+                <div class="relative flex items-center justify-between">
+                    <span class="ui-tile ui-tom-green size-12">
+                        <svg th:replace="~{fragments/icones :: professor('size-6')}"></svg>
+                    </span>
+                    <svg th:replace="~{fragments/icones :: seta('ui-subtle size-4 transition duration-300 group-hover:translate-x-1')}"></svg>
+                </div>
+                <p class="ui-display relative mt-6 text-5xl font-extrabold" data-contar th:text="${totalProfessores}">0</p>
+                <p class="ui-muted relative mt-1 text-sm font-medium">Professores</p>
+            </a>
+
+            <a th:href="@{/turmas}" class="ui-anim group ui-card ui-card-hover relative overflow-hidden p-6" style="--i: 4">
+                <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style="background: var(--amber-soft)"></div>
+                <div class="relative flex items-center justify-between">
+                    <span class="ui-tile ui-tom-amber size-12">
+                        <svg th:replace="~{fragments/icones :: turma('size-6')}"></svg>
+                    </span>
+                    <svg th:replace="~{fragments/icones :: seta('ui-subtle size-4 transition duration-300 group-hover:translate-x-1')}"></svg>
+                </div>
+                <p class="ui-display relative mt-6 text-5xl font-extrabold" data-contar th:text="${totalTurmas}">0</p>
+                <p class="ui-muted relative mt-1 text-sm font-medium">Turmas</p>
+            </a>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-5">
+
+            <!-- Últimos alunos -->
+            <section class="ui-anim ui-card lg:col-span-3" style="--i: 5">
+                <div class="ui-card-head flex items-center justify-between px-6 py-4">
+                    <h2 class="ui-display font-bold">Últimos alunos cadastrados</h2>
+                    <a th:href="@{/alunos}" class="ui-primary-text text-sm font-semibold hover:underline hover:underline-offset-4">Ver todos</a>
+                </div>
+
+                <ul th:if="${!#lists.isEmpty(ultimosAlunos)}" class="p-2">
+                    <li th:each="a, s : ${ultimosAlunos}" class="ui-anim flex items-center gap-4 rounded-xl px-4 py-3 transition hover:bg-[var(--surface-hover)]"
+                        th:style="'--i:' + ${s.index + 6}">
+                        <span class="ui-avatar ui-avatar-gradiente size-10 text-sm"
+                              th:text="${#strings.toUpperCase(#strings.substring(a.nome, 0, 1))}">A</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold" th:text="${a.nome}">Nome do aluno</p>
+                            <p class="ui-subtle truncate text-xs" th:text="${a.email != null and !#strings.isEmpty(a.email)} ? ${a.email} : 'Sem e-mail'">email</p>
+                        </div>
+                        <span th:if="${a.turma != null}" class="hidden sm:inline">
+                            <span class="ui-badge ui-tom-primary" th:text="${a.turma.nome}">Turma</span>
+                        </span>
+                    </li>
+                </ul>
+
+                <div th:if="${#lists.isEmpty(ultimosAlunos)}" class="px-6 py-14 text-center">
+                    <span class="ui-tile ui-tom-primary mx-auto size-12">
+                        <svg th:replace="~{fragments/icones :: aluno('size-6')}"></svg>
+                    </span>
+                    <p class="ui-muted mt-4 text-sm">Nenhum aluno cadastrado ainda.</p>
+                    <a th:href="@{/alunos/novo}" class="ui-primary-text mt-2 inline-flex text-sm font-semibold hover:underline hover:underline-offset-4">Cadastrar o primeiro aluno →</a>
+                </div>
+            </section>
+
+            <!-- Turmas -->
+            <section class="ui-anim ui-card lg:col-span-2" style="--i: 6">
+                <div class="ui-card-head flex items-center justify-between px-6 py-4">
+                    <h2 class="ui-display font-bold">Alunos por turma</h2>
+                    <a th:href="@{/turmas}" class="ui-primary-text text-sm font-semibold hover:underline hover:underline-offset-4">Ver todas</a>
+                </div>
+
+                <ul th:if="${!#lists.isEmpty(turmas)}" class="space-y-5 px-6 py-5">
+                    <li th:each="t : ${turmas}">
+                        <div class="flex items-baseline justify-between gap-3 text-sm">
+                            <span class="truncate font-semibold" th:text="${t.nome}">Turma</span>
+                            <span class="ui-muted shrink-0">
+                                <span class="font-bold" style="color: var(--text)" th:text="${#lists.size(t.alunos)}">0</span>
+                                <span th:text="${#lists.size(t.alunos) == 1} ? 'aluno' : 'alunos'">alunos</span>
+                            </span>
+                        </div>
+                        <div class="ui-progress mt-2">
+                            <div th:style="'width:' + (${totalAlunos > 0} ? ${#lists.size(t.alunos) * 100 / totalAlunos} : 0) + '%'"></div>
+                        </div>
+                        <p class="ui-subtle mt-1.5 text-xs"
+                           th:text="${t.professor != null} ? 'Prof. ' + ${t.professor.nome} : 'Sem professor'">Professor</p>
+                    </li>
+                </ul>
+
+                <div th:if="${#lists.isEmpty(turmas)}" class="px-6 py-14 text-center">
+                    <span class="ui-tile ui-tom-amber mx-auto size-12">
+                        <svg th:replace="~{fragments/icones :: turma('size-6')}"></svg>
+                    </span>
+                    <p class="ui-muted mt-4 text-sm">Nenhuma turma cadastrada ainda.</p>
+                    <a th:href="@{/turmas/novo}" class="ui-primary-text mt-2 inline-flex text-sm font-semibold hover:underline hover:underline-offset-4">Criar a primeira turma →</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

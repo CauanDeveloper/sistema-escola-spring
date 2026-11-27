@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div class="grid min-h-screen lg:grid-cols-2">
+
+    <!-- Lado esquerdo: apresentação (só no computador) -->
+    <section class="ui-hero relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div class="ui-blob -right-24 -top-24 size-[26rem] bg-fuchsia-400/40"></div>
+        <div class="ui-blob -bottom-32 -left-16 size-[24rem] bg-sky-400/30" style="animation-delay: -6s"></div>
+
+        <div class="ui-anim relative flex items-center gap-3 text-white">
+            <span class="ui-vidro grid size-11 place-items-center rounded-xl">
+                <svg th:replace="~{fragments/icones :: aluno('size-6')}"></svg>
+            </span>
+            <span class="ui-display text-xl font-bold">Escola</span>
+        </div>
+
+        <div class="relative max-w-md">
+            <span class="ui-anim ui-vidro inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold text-white" style="--i: 1">
+                <svg th:replace="~{fragments/icones :: brilho('size-4')}"></svg> Sistema acadêmico
+            </span>
+            <h1 class="ui-anim ui-display mt-5 text-5xl font-extrabold leading-[1.08] text-white" style="--i: 2">
+                Alunos, turmas e professores num só lugar.
+            </h1>
+            <p class="ui-anim mt-5 text-base leading-relaxed text-white/80" style="--i: 3">
+                Cadastre, acompanhe e organize a escola com um painel simples e rápido.
+            </p>
+
+            <div class="mt-10 grid grid-cols-3 gap-3">
+                <div class="ui-anim ui-vidro rounded-2xl p-4" style="--i: 4">
+                    <svg th:replace="~{fragments/icones :: aluno('size-6 text-white')}"></svg>
+                    <p class="mt-3 text-sm font-semibold text-white">Alunos</p>
+                </div>
+                <div class="ui-anim ui-vidro rounded-2xl p-4" style="--i: 5">
+                    <svg th:replace="~{fragments/icones :: turma('size-6 text-white')}"></svg>
+                    <p class="mt-3 text-sm font-semibold text-white">Turmas</p>
+                </div>
+                <div class="ui-anim ui-vidro rounded-2xl p-4" style="--i: 6">
+                    <svg th:replace="~{fragments/icones :: professor('size-6 text-white')}"></svg>
+                    <p class="mt-3 text-sm font-semibold text-white">Professores</p>
+                </div>
+            </div>
+        </div>
+
+        <p class="relative text-sm text-white/60">Projeto acadêmico · Spring MVC + Thymeleaf + Tailwind</p>
+    </section>
+
+    <!-- Lado direito: formulário -->
+    <section class="relative flex items-center justify-center px-4 py-16 sm:px-8">
+        <div class="absolute right-4 top-4 sm:right-6 sm:top-6">
+            <button th:replace="~{fragments/layout :: tema}"></button>
+        </div>
+
+        <div class="w-full max-w-sm">
+
+            <div class="ui-anim mb-8 flex items-center gap-3 lg:hidden">
+                <span class="ui-logo grid size-11 place-items-center rounded-xl">
+                    <svg th:replace="~{fragments/icones :: aluno('size-6')}"></svg>
+                </span>
+                <span class="ui-display text-xl font-bold">Escola</span>
+            </div>
+
+            <h2 class="ui-anim ui-display text-3xl font-extrabold" style="--i: 1">
+                Bem-vindo <span class="ui-gradient-text">de volta</span>
+            </h2>
+            <p class="ui-anim ui-muted mt-2 text-sm" style="--i: 2">Entre com seu e-mail e senha para acessar o painel.</p>
+
+            <div class="ui-anim mt-8" style="--i: 3">
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/login}" method="post" class="space-y-5">
+                    <div>
+                        <label for="email" class="ui-label">E-mail</label>
+                        <div class="relative">
+                            <svg th:replace="~{fragments/icones :: email('ui-campo-icone size-5')}"></svg>
+                            <input id="email" name="email" type="email" required autofocus autocomplete="email"
+                                   th:value="${email}" placeholder="voce@escola.com"
+                                   class="ui-input ui-input-icone">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="senha" class="ui-label">Senha</label>
+                        <div class="relative">
+                            <svg th:replace="~{fragments/icones :: cadeado('ui-campo-icone size-5')}"></svg>
+                            <input id="senha" name="senha" type="password" required autocomplete="current-password"
+                                   placeholder="••••••••"
+                                   class="ui-input ui-input-icone">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="ui-btn ui-btn-primary ui-btn-block ui-btn-lg">
+                        Entrar
+                        <svg th:replace="~{fragments/icones :: seta('ui-seta size-4')}"></svg>
+                    </button>
+                </form>
+
+                <p class="ui-muted mt-8 text-center text-sm">
+                    Ainda não tem conta?
+                    <a th:href="@{/cadastro}" class="ui-primary-text font-semibold hover:underline hover:underline-offset-4">Criar conta</a>
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

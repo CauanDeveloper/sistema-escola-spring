@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turmas')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('turmas')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="ui-anim">
+                <span class="ui-badge ui-tom-amber">
+                    <svg th:replace="~{fragments/icones :: turma('size-3.5')}"></svg> Turmas
+                </span>
+                <h1 class="ui-display mt-3 text-3xl font-extrabold sm:text-4xl">Turmas</h1>
+                <p class="ui-muted mt-1.5 text-sm">
+                    <span class="font-semibold" style="color: var(--text)" th:text="${#lists.size(turmas)}">0</span> turma(s) cadastrada(s)
+                </p>
+            </div>
+            <a th:href="@{/turmas/novo}" class="ui-anim ui-btn ui-btn-primary" style="--i: 1">
+                <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar turma
+            </a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <!-- Busca -->
+        <div th:if="${!#lists.isEmpty(turmas)}" class="ui-anim relative mb-6 max-w-sm" style="--i: 2">
+            <svg th:replace="~{fragments/icones :: busca('ui-campo-icone size-4')}"></svg>
+            <input type="search" data-filtro="#lista-turmas" placeholder="Buscar turma, turno ou professor..."
+                   class="ui-input ui-input-icone ui-input-sm" style="background: var(--surface)">
+        </div>
+
+        <!-- Cartões das turmas -->
+        <div id="lista-turmas" th:if="${!#lists.isEmpty(turmas)}" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <article th:each="t, s : ${turmas}" data-item
+                     class="ui-anim group ui-card ui-card-hover relative flex flex-col overflow-hidden p-6"
+                     th:style="'--i:' + ${s.index + 3}">
+                <div class="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full opacity-50 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style="background: var(--amber-soft)"></div>
+
+                <div class="relative flex items-start justify-between gap-3">
+                    <span class="ui-tile ui-tom-amber size-12">
+                        <svg th:replace="~{fragments/icones :: turma('size-6')}"></svg>
+                    </span>
+                    <span th:if="${t.turno != null and !#strings.isEmpty(t.turno)}" th:text="${t.turno}"
+                          class="ui-badge"
+                          th:classappend="${t.turno == 'Manhã'} ? 'ui-tom-amber' : (${t.turno == 'Tarde'} ? 'ui-tom-sky' : 'ui-tom-violet')">Turno</span>
+                </div>
+
+                <h2 class="ui-display relative mt-5 text-xl font-bold" th:text="${t.nome}">Nome da turma</h2>
+                <p class="ui-muted relative mt-1 flex items-center gap-1.5 text-sm">
+                    <svg th:replace="~{fragments/icones :: professor('size-4')}"></svg>
+                    <span th:text="${t.professor != null} ? ${t.professor.nome} : 'Sem professor'">Professor</span>
+                </p>
+
+                <div class="ui-divider relative mt-6 flex items-center justify-between border-t pt-4 text-sm">
+                    <span class="ui-muted">Alunos</span>
+                    <span class="ui-badge ui-tom-primary" th:text="${#lists.size(t.alunos)}">0</span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Lista vazia -->
+        <section th:if="${#lists.isEmpty(turmas)}" class="ui-anim ui-card px-6 py-16 text-center" style="--i: 2">
+            <span class="ui-anim-escala ui-tile ui-tom-amber mx-auto size-14">
+                <svg th:replace="~{fragments/icones :: turma('size-7')}"></svg>
+            </span>
+            <h3 class="ui-display mt-4 text-lg font-bold">Nenhuma turma ainda</h3>
+            <p class="ui-muted mt-1 text-sm">Crie uma turma para organizar os alunos.</p>
+            <a th:href="@{/turmas/novo}" class="ui-btn ui-btn-primary mt-6">
+                <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar turma
+            </a>
+        </section>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alunos')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('alunos')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="ui-anim">
+                <span class="ui-badge ui-tom-primary">
+                    <svg th:replace="~{fragments/icones :: aluno('size-3.5')}"></svg> Alunos
+                </span>
+                <h1 class="ui-display mt-3 text-3xl font-extrabold sm:text-4xl">Alunos</h1>
+                <p class="ui-muted mt-1.5 text-sm">
+                    <span class="font-semibold" style="color: var(--text)" th:text="${#lists.size(alunos)}">0</span> aluno(s) cadastrado(s)
+                </p>
+            </div>
+            <a th:href="@{/alunos/novo}" class="ui-anim ui-btn ui-btn-primary" style="--i: 1">
+                <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar aluno
+            </a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <section class="ui-anim ui-card overflow-hidden" style="--i: 2">
+
+            <!-- Busca -->
+            <div class="ui-card-head p-4">
+                <div class="relative max-w-sm">
+                    <svg th:replace="~{fragments/icones :: busca('ui-campo-icone size-4')}"></svg>
+                    <input type="search" data-filtro="#tabela-alunos" placeholder="Buscar por nome, e-mail, matrícula..."
+                           class="ui-input ui-input-icone ui-input-sm">
+                </div>
+            </div>
+
+            <!-- Tabela -->
+            <div th:if="${!#lists.isEmpty(alunos)}" class="overflow-x-auto">
+                <table id="tabela-alunos" class="ui-table w-full text-left text-sm">
+                    <thead>
+                        <tr>
+                            <th class="px-6 py-3">Aluno</th>
+                            <th class="px-6 py-3">Matrícula</th>
+                            <th class="px-6 py-3">Turma</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="a, s : ${alunos}" data-item class="ui-anim" th:style="'--i:' + ${s.index + 3}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="ui-avatar ui-avatar-gradiente size-9 text-sm"
+                                          th:text="${#strings.toUpperCase(#strings.substring(a.nome, 0, 1))}">A</span>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold" th:text="${a.nome}">Nome</p>
+                                        <p class="ui-subtle text-xs" th:text="${a.email != null and !#strings.isEmpty(a.email)} ? ${a.email} : '—'">email</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="ui-muted whitespace-nowrap px-6 py-4 font-mono text-xs"
+                                th:text="${a.matricula != null and !#strings.isEmpty(a.matricula)} ? ${a.matricula} : '—'">2026001</td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <span th:if="${a.turma != null}" th:text="${a.turma.nome}" class="ui-badge ui-tom-primary">Turma</span>
+                                <span th:if="${a.turma == null}" class="ui-badge ui-tom-neutro">Sem turma</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Lista vazia -->
+            <div th:if="${#lists.isEmpty(alunos)}" class="px-6 py-16 text-center">
+                <span class="ui-anim-escala ui-tile ui-tom-primary mx-auto size-14">
+                    <svg th:replace="~{fragments/icones :: aluno('size-7')}"></svg>
+                </span>
+                <h3 class="ui-display mt-4 text-lg font-bold">Nenhum aluno ainda</h3>
+                <p class="ui-muted mt-1 text-sm">Comece cadastrando o primeiro aluno da escola.</p>
+                <a th:href="@{/alunos/novo}" class="ui-btn ui-btn-primary mt-6">
+                    <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar aluno
+                </a>
+            </div>
+        </section>
+    </div>
+</main>
+
+</body>
+</html>

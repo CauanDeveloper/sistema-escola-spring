@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Novo professor')}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('professores')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <a th:href="@{/professores}" class="ui-anim ui-muted group inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-[var(--text)]">
+            <svg th:replace="~{fragments/icones :: voltar('size-4 transition group-hover:-translate-x-1')}"></svg> Voltar para professores
+        </a>
+
+        <div class="ui-anim mt-5 flex items-center gap-4" style="--i: 1">
+            <span class="ui-tile ui-tom-green size-12">
+                <svg th:replace="~{fragments/icones :: professor('size-6')}"></svg>
+            </span>
+            <div>
+                <h1 class="ui-display text-3xl font-extrabold">Cadastrar professor</h1>
+                <p class="ui-muted mt-0.5 text-sm">Preencha os dados do professor.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/professores}" th:object="${professor}" method="post" class="ui-anim ui-card mt-8" style="--i: 2">
+
+            <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
+                <div class="sm:col-span-2">
+                    <label for="nome" class="ui-label">Nome completo <span style="color: var(--red)">*</span></label>
+                    <input th:field="*{nome}" id="nome" type="text" required autofocus placeholder="Ex.: Ana Souza" class="ui-input">
+                </div>
+
+                <div>
+                    <label for="email" class="ui-label">E-mail</label>
+                    <div class="relative">
+                        <svg th:replace="~{fragments/icones :: email('ui-campo-icone size-5')}"></svg>
+                        <input th:field="*{email}" id="email" type="email" placeholder="professor@escola.com" class="ui-input ui-input-icone">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="disciplina" class="ui-label">Disciplina</label>
+                    <input th:field="*{disciplina}" id="disciplina" type="text" placeholder="Ex.: Matemática" class="ui-input">
+                </div>
+            </div>
+
+            <div class="ui-card-foot flex flex-col-reverse gap-3 px-6 py-4 sm:flex-row sm:justify-end sm:px-8">
+                <a th:href="@{/professores}" class="ui-btn ui-btn-secondary">Cancelar</a>
+                <button type="submit" class="ui-btn ui-btn-primary">
+                    <svg th:replace="~{fragments/icones :: check('size-4')}"></svg> Salvar professor
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

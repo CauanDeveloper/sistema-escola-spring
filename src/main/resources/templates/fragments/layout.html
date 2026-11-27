@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<!-- =========================================================
+     CABEÇALHO (<head>) compartilhado por todas as páginas
+     Uso: <head th:replace="~{fragments/layout :: head('Título')}"></head>
+     ========================================================= -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Escola'">Escola</title>
+
+    <!-- Aplica o tema salvo (claro/escuro) antes de desenhar a página, para não piscar -->
+    <script>
+        (function () {
+            try {
+                var tema = localStorage.getItem('tema');
+                if (tema === 'escuro' || (!tema && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Fontes: Inter (texto) e Plus Jakarta Sans (títulos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (versão via CDN, não precisa instalar nada) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+        }
+    </style>
+
+    <!-- Tema visual: cores (claro/escuro), componentes e animações -->
+    <style>
+        /* ---------- Cores do modo claro ---------- */
+        :root {
+            --bg: #f3f4fb;
+            --glow-1: rgba(99, 102, 241, .13);
+            --glow-2: rgba(168, 85, 247, .10);
+            --surface: #ffffff;
+            --surface-2: #f6f7fc;
+            --surface-hover: #f1f2fa;
+            --border: #e4e6f1;
+            --border-strong: #cfd3e6;
+            --text: #0f1222;
+            --muted: #5b6480;
+            --subtle: #8b93ad;
+            --primary: #5650f5;
+            --primary-2: #a24bff;
+            --primary-soft: rgba(86, 80, 245, .10);
+            --primary-text: #4338ca;
+            --ring: rgba(99, 102, 241, .22);
+            --shadow-sm: 0 1px 2px rgba(16, 24, 40, .04), 0 2px 6px rgba(16, 24, 40, .05);
+            --shadow-md: 0 22px 45px -22px rgba(40, 35, 120, .30);
+            --shadow-glow: 0 10px 28px -10px rgba(99, 90, 245, .60);
+            --sidebar: rgba(255, 255, 255, .78);
+            --green: #059669;  --green-soft: rgba(16, 185, 129, .12);
+            --amber: #c2690b;  --amber-soft: rgba(245, 158, 11, .14);
+            --sky: #0377b4;    --sky-soft: rgba(14, 165, 233, .12);
+            --violet: #7c3aed; --violet-soft: rgba(139, 92, 246, .12);
+            --red: #dc2626;    --red-soft: rgba(239, 68, 68, .10);
+        }
+
+        /* ---------- Cores do modo escuro ---------- */
+        html.dark {
+            color-scheme: dark;
+            --bg: #070a15;
+            --glow-1: rgba(99, 102, 241, .20);
+            --glow-2: rgba(168, 85, 247, .15);
+            --surface: #0e1223;
+            --surface-2: #131833;
+            --surface-hover: #181e3d;
+            --border: rgba(148, 160, 255, .10);
+            --border-strong: rgba(148, 160, 255, .22);
+            --text: #eceefb;
+            --muted: #a3abc7;
+            --subtle: #6f7899;
+            --primary: #6c6cff;
+            --primary-2: #b866ff;
+            --primary-soft: rgba(129, 140, 248, .15);
+            --primary-text: #b4bcff;
+            --ring: rgba(129, 140, 248, .35);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+            --shadow-md: 0 24px 50px -22px rgba(0, 0, 0, .85);
+            --shadow-glow: 0 10px 34px -8px rgba(130, 100, 255, .70);
+            --sidebar: rgba(10, 13, 28, .78);
+            --green: #4ade80;  --green-soft: rgba(74, 222, 128, .12);
+            --amber: #fbbf24;  --amber-soft: rgba(251, 191, 36, .12);
+            --sky: #38bdf8;    --sky-soft: rgba(56, 189, 248, .12);
+            --violet: #c4b5fd; --violet-soft: rgba(167, 139, 250, .15);
+            --red: #f87171;    --red-soft: rgba(248, 113, 113, .12);
+        }
+
+        /* ---------- Base ---------- */
+        body.ui-body {
+            color: var(--text);
+            background:
+                radial-gradient(1100px 600px at 105% -10%, var(--glow-1), transparent 60%),
+                radial-gradient(900px 520px at -10% 110%, var(--glow-2), transparent 60%),
+                var(--bg);
+            background-attachment: fixed;
+        }
+        html.tema-anima body, html.tema-anima body * {
+            transition: background-color .45s ease, border-color .45s ease, color .45s ease, box-shadow .45s ease !important;
+        }
+        .ui-display { font-family: var(--font-display); letter-spacing: -.02em; }
+        .ui-muted { color: var(--muted); }
+        .ui-subtle { color: var(--subtle); }
+        .ui-primary-text { color: var(--primary-text); }
+        .ui-gradient-text {
+            background: linear-gradient(100deg, var(--primary), var(--primary-2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .ui-divider { border-color: var(--border); }
+        ::selection { background: var(--primary-soft); }
+
+        /* ---------- Cartões ---------- */
+        .ui-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .ui-card-hover { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s, border-color .35s; }
+        .ui-card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-strong);
+        }
+        .ui-card-head { border-bottom: 1px solid var(--border); }
+        .ui-card-foot { border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 1.25rem 1.25rem; }
+
+        /* ---------- Botões ---------- */
+        .ui-btn {
+            position: relative; overflow: hidden; isolation: isolate;
+            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+            padding: .68rem 1.15rem; border-radius: .85rem;
+            font-size: .875rem; font-weight: 600; line-height: 1.25rem;
+            cursor: pointer; user-select: none; white-space: nowrap;
+            transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background-position .6s, border-color .25s, background-color .25s, color .25s;
+        }
+        .ui-btn:active { transform: scale(.96); }
+        .ui-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--ring); }
+        .ui-btn svg { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+        .ui-btn:hover svg.ui-seta { transform: translateX(4px); }
+        .ui-btn:hover svg.ui-gira { transform: rotate(90deg); }
+
+        .ui-btn-primary {
+            color: #fff;
+            background: linear-gradient(120deg, var(--primary) 0%, var(--primary-2) 50%, var(--primary) 100%);
+            background-size: 200% 100%;
+            box-shadow: var(--shadow-glow);
+        }
+        .ui-btn-primary:hover { transform: translateY(-2px); background-position: 100% 0; box-shadow: 0 16px 36px -10px rgba(120, 90, 255, .75); }
+        .ui-btn-primary:active { transform: translateY(0) scale(.96); }
+        /* brilho que atravessa o botão ao passar o mouse */
+        .ui-btn-primary::after {
+            content: ""; position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+            transform: translateX(-120%);
+        }
+        .ui-btn-primary:hover::after { transition: transform .8s ease; transform: translateX(120%); }
+
+        .ui-btn-secondary {
+            color: var(--text); background: var(--surface);
+            border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+        }
+        .ui-btn-secondary:hover { transform: translateY(-2px); border-color: var(--border-strong); background: var(--surface-hover); }
+
+        .ui-btn-block { width: 100%; }
+        .ui-btn-lg { padding: .85rem 1.25rem; font-size: .95rem; }
+
+        .ui-icon-btn {
+            display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem;
+            border-radius: .8rem; color: var(--muted); cursor: pointer;
+            transition: background-color .25s, color .25s, transform .25s;
+        }
+        .ui-icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+        .ui-icon-btn:active { transform: scale(.9); }
+        .ui-icon-btn-danger:hover { background: var(--red-soft); color: var(--red); }
+
+        /* ondinha ao clicar (efeito ripple) */
+        .ui-ripple {
+            position: absolute; border-radius: 9999px; pointer-events: none;
+            background: rgba(255, 255, 255, .45); transform: scale(0);
+            animation: ui-ripple .6s ease-out forwards;
+        }
+        .ui-btn-secondary .ui-ripple { background: var(--primary-soft); }
+
+        /* ---------- Botão de tema (sol/lua) ---------- */
+        .ui-tema-btn .ui-sol { display: none; }
+        html.dark .ui-tema-btn .ui-sol { display: block; }
+        html.dark .ui-tema-btn .ui-lua { display: none; }
+        .ui-tema-btn.gira svg { animation: ui-gira .5s cubic-bezier(.2, .8, .2, 1); }
+        .ui-tema-pill {
+            display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .8rem;
+            border-radius: 9999px; font-size: .8rem; font-weight: 600; cursor: pointer;
+            color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm); transition: color .25s, border-color .25s, transform .25s;
+        }
+        .ui-tema-pill:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-1px); }
+        .ui-txt-claro { display: none; }
+        html.dark .ui-txt-claro { display: inline; }
+        html.dark .ui-txt-escuro { display: none; }
+
+        /* ---------- Campos de formulário ---------- */
+        .ui-label { display: block; margin-bottom: .45rem; font-size: .875rem; font-weight: 500; color: var(--text); }
+        .ui-input {
+            width: 100%; padding: .72rem .95rem; border-radius: .85rem;
+            font-size: .875rem; color: var(--text);
+            background: var(--surface-2); border: 1px solid var(--border);
+            transition: border-color .25s, box-shadow .25s, background-color .25s;
+        }
+        .ui-input::placeholder { color: var(--subtle); }
+        .ui-input:hover { border-color: var(--border-strong); }
+        .ui-input:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px var(--ring); }
+        .ui-input-icone { padding-left: 2.75rem; }
+        .ui-input-sm { padding-top: .6rem; padding-bottom: .6rem; }
+        .ui-campo-icone { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--subtle); transition: color .25s; }
+        .relative:focus-within > .ui-campo-icone { color: var(--primary); }
+        select.ui-input { cursor: pointer; }
+
+        /* turno em formato de "pílulas" */
+        .ui-chip {
+            display: flex; align-items: center; justify-content: center; gap: .4rem;
+            padding: .7rem .75rem; border-radius: .85rem; cursor: pointer;
+            font-size: .875rem; font-weight: 600; color: var(--muted);
+            background: var(--surface-2); border: 1px solid var(--border);
+            transition: all .25s cubic-bezier(.2, .8, .2, 1);
+        }
+        .ui-chip:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-2px); }
+        .ui-chip:has(input:checked) {
+            color: #fff; border-color: transparent;
+            background: linear-gradient(120deg, var(--primary), var(--primary-2));
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* ---------- Etiquetas, avatares e ícones ---------- */
+        .ui-badge {
+            display: inline-flex; align-items: center; gap: .3rem;
+            padding: .25rem .65rem; border-radius: 9999px;
+            font-size: .75rem; font-weight: 600; white-space: nowrap;
+        }
+        .ui-tom-primary { background: var(--primary-soft); color: var(--primary-text); }
+        .ui-tom-green   { background: var(--green-soft);   color: var(--green); }
+        .ui-tom-amber   { background: var(--amber-soft);   color: var(--amber); }
+        .ui-tom-sky     { background: var(--sky-soft);     color: var(--sky); }
+        .ui-tom-violet  { background: var(--violet-soft);  color: var(--violet); }
+        .ui-tom-neutro  { background: var(--surface-2);    color: var(--muted); border: 1px solid var(--border); }
+
+        .ui-avatar { display: grid; place-items: center; flex-shrink: 0; border-radius: 9999px; font-weight: 700; }
+        .ui-avatar-gradiente { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: var(--shadow-glow); }
+
+        .ui-tile { display: grid; place-items: center; flex-shrink: 0; border-radius: .95rem; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+        .group:hover .ui-tile { transform: rotate(-8deg) scale(1.08); }
+
+        /* ---------- Tabelas ---------- */
+        .ui-table thead th {
+            background: var(--surface-2); color: var(--subtle);
+            font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+        }
+        .ui-table tbody tr { border-top: 1px solid var(--border); transition: background-color .2s; }
+        .ui-table tbody tr:hover { background: var(--surface-hover); }
+
+        /* ---------- Menu lateral ---------- */
+        .ui-sidebar {
+            background: var(--sidebar); border-right: 1px solid var(--border);
+            -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+        }
+        .ui-topbar {
+            background: var(--sidebar); border-bottom: 1px solid var(--border);
+            -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+        }
+        .ui-nav-link {
+            position: relative; display: flex; align-items: center; gap: .75rem;
+            padding: .65rem .85rem; border-radius: .85rem;
+            font-size: .875rem; font-weight: 500; color: var(--muted);
+            transition: background-color .25s, color .25s, transform .25s;
+        }
+        .ui-nav-link svg { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+        .ui-nav-link:hover { background: var(--surface-hover); color: var(--text); }
+        .ui-nav-link:hover svg { transform: scale(1.15); }
+        .ui-nav-link.ativo { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+        .ui-nav-link.ativo::before {
+            content: ""; position: absolute; left: -.75rem; top: 22%; bottom: 22%; width: 4px;
+            border-radius: 0 6px 6px 0; background: linear-gradient(var(--primary), var(--primary-2));
+            animation: ui-cresce-y .4s cubic-bezier(.2, .8, .2, 1) both;
+        }
+        .ui-logo { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: var(--shadow-glow); }
+        .ui-overlay { background: rgba(5, 7, 18, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+
+        /* ---------- Alertas ---------- */
+        .ui-alerta { display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 1rem; border-radius: 1rem; font-size: .875rem; font-weight: 500; animation: ui-alerta .55s cubic-bezier(.2, .8, .2, 1) both; }
+        .ui-alerta-ok   { background: var(--green-soft); color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 30%, transparent); }
+        .ui-alerta-erro { background: var(--red-soft);   color: var(--red);   border: 1px solid color-mix(in srgb, var(--red) 30%, transparent); }
+
+        /* ---------- Barras de progresso ---------- */
+        .ui-progress { height: .55rem; overflow: hidden; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--border); }
+        .ui-progress > div {
+            height: 100%; border-radius: 9999px; transform-origin: left;
+            background: linear-gradient(90deg, var(--primary), var(--primary-2));
+            animation: ui-barra 1.2s cubic-bezier(.2, .8, .2, 1) .3s both;
+        }
+
+        /* ---------- Telas de login/cadastro ---------- */
+        .ui-hero {
+            background: linear-gradient(135deg, #3b2fd9, #6d3cf0, #a046f5, #4f46e5);
+            background-size: 300% 300%;
+            animation: ui-hero 14s ease infinite;
+        }
+        .ui-blob { position: absolute; border-radius: 9999px; filter: blur(60px); pointer-events: none; animation: ui-flutua 12s ease-in-out infinite alternate; }
+        .ui-vidro { background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform .35s, background-color .35s; }
+        .ui-vidro:hover { transform: translateY(-4px); background: rgba(255, 255, 255, .16); }
+
+        /* ---------- Animações de entrada ---------- */
+        .ui-anim { animation: ui-sobe .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+        .ui-anim-escala { animation: ui-aparece .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+
+        @keyframes ui-sobe     { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        @keyframes ui-aparece  { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+        @keyframes ui-alerta   { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+        @keyframes ui-barra    { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes ui-cresce-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        @keyframes ui-ripple   { to { transform: scale(2.6); opacity: 0; } }
+        @keyframes ui-gira     { from { transform: rotate(-120deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes ui-hero     { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes ui-flutua   { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, -30px) scale(1.15); } }
+
+        /* Respeita quem prefere menos movimento no sistema */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+
+        /* Barra de rolagem discreta */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
+        ::-webkit-scrollbar-track { background: transparent; }
+    </style>
+
+    <script>
+        // Alterna entre modo claro e escuro e lembra a escolha
+        function alternarTema(botao) {
+            var html = document.documentElement;
+            html.classList.add('tema-anima');
+            var escuro = html.classList.toggle('dark');
+            try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+            document.querySelectorAll('.ui-tema-btn').forEach(function (b) {
+                b.classList.remove('gira'); void b.offsetWidth; b.classList.add('gira');
+            });
+            setTimeout(function () { html.classList.remove('tema-anima'); }, 500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Ondinha (ripple) ao clicar nos botões
+            document.addEventListener('pointerdown', function (e) {
+                var btn = e.target.closest('.ui-btn');
+                if (!btn) return;
+                var r = btn.getBoundingClientRect();
+                var tamanho = Math.max(r.width, r.height);
+                var onda = document.createElement('span');
+                onda.className = 'ui-ripple';
+                onda.style.width = onda.style.height = tamanho + 'px';
+                onda.style.left = (e.clientX - r.left - tamanho / 2) + 'px';
+                onda.style.top = (e.clientY - r.top - tamanho / 2) + 'px';
+                btn.appendChild(onda);
+                setTimeout(function () { onda.remove(); }, 650);
+            });
+
+            // Números do dashboard contando de 0 até o valor
+            document.querySelectorAll('[data-contar]').forEach(function (el) {
+                var alvo = parseInt(el.textContent, 10) || 0;
+                if (alvo === 0 || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                var inicio = null, duracao = 1100;
+                el.textContent = '0';
+                // garantia: se a animação for pausada (aba em segundo plano), mostra o valor final
+                setTimeout(function () { el.textContent = alvo; }, duracao + 300);
+                function passo(t) {
+                    if (!inicio) inicio = t;
+                    var p = Math.min((t - inicio) / duracao, 1);
+                    el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
+                    if (p < 1) requestAnimationFrame(passo);
+                }
+                requestAnimationFrame(passo);
+            });
+        });
+    </script>
+</head>
+
+<body>
+
+<!-- =========================================================
+     BOTÃO DE TEMA (sol/lua) para as telas de login e cadastro
+     Uso: <button th:replace="~{fragments/layout :: tema}"></button>
+     ========================================================= -->
+<button th:fragment="tema" type="button" onclick="alternarTema(this)" class="ui-tema-btn ui-tema-pill" aria-label="Alternar modo claro/escuro">
+    <svg th:replace="~{fragments/icones :: lua('ui-lua size-4')}"></svg>
+    <svg th:replace="~{fragments/icones :: sol('ui-sol size-4')}"></svg>
+    <span class="ui-txt-escuro">Modo escuro</span>
+    <span class="ui-txt-claro">Modo claro</span>
+</button>
+
+<!-- =========================================================
+     MENU LATERAL + barra superior no celular
+     Uso: <div th:replace="~{fragments/layout :: menu('alunos')}"></div>
+     Valores de 'ativo': dashboard | alunos | turmas | professores
+     ========================================================= -->
+<div th:fragment="menu(ativo)">
+
+    <!-- Barra superior (só aparece no celular) -->
+    <header class="ui-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 lg:hidden">
+        <a th:href="@{/}" class="ui-display flex items-center gap-2.5 text-lg font-bold">
+            <span class="ui-logo grid size-9 place-items-center rounded-xl">
+                <svg th:replace="~{fragments/icones :: aluno('size-5')}"></svg>
+            </span>
+            Escola
+        </a>
+        <div class="flex items-center gap-1">
+            <button type="button" onclick="alternarTema(this)" class="ui-tema-btn ui-icon-btn" aria-label="Alternar modo claro/escuro">
+                <svg th:replace="~{fragments/icones :: lua('ui-lua size-5')}"></svg>
+                <svg th:replace="~{fragments/icones :: sol('ui-sol size-5')}"></svg>
+            </button>
+            <button type="button" onclick="alternarMenu()" class="ui-icon-btn" aria-label="Abrir menu">
+                <svg th:replace="~{fragments/icones :: menu('size-6')}"></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Fundo escuro quando o menu está aberto no celular -->
+    <div id="menu-fundo" onclick="alternarMenu()" class="ui-overlay fixed inset-0 z-40 hidden lg:hidden"></div>
+
+    <!-- Menu lateral -->
+    <aside id="menu-lateral"
+           class="ui-sidebar fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col transition-transform duration-300 lg:translate-x-0">
+
+        <a th:href="@{/}" class="flex h-20 items-center gap-3 px-6">
+            <span class="ui-logo grid size-10 place-items-center rounded-xl">
+                <svg th:replace="~{fragments/icones :: aluno('size-5')}"></svg>
+            </span>
+            <span>
+                <span class="ui-display block text-base font-extrabold leading-tight">Escola</span>
+                <span class="ui-subtle block text-xs">Sistema acadêmico</span>
+            </span>
+        </a>
+
+        <nav class="flex-1 space-y-1 px-3 py-4">
+            <p class="ui-subtle px-3 pb-2 text-[11px] font-bold uppercase tracking-[.12em]">Menu</p>
+
+            <a th:href="@{/}" class="ui-nav-link" th:classappend="${ativo == 'dashboard'} ? 'ativo'">
+                <svg th:replace="~{fragments/icones :: dashboard('size-5')}"></svg>
+                Dashboard
+            </a>
+            <a th:href="@{/alunos}" class="ui-nav-link" th:classappend="${ativo == 'alunos'} ? 'ativo'">
+                <svg th:replace="~{fragments/icones :: aluno('size-5')}"></svg>
+                Alunos
+            </a>
+            <a th:href="@{/turmas}" class="ui-nav-link" th:classappend="${ativo == 'turmas'} ? 'ativo'">
+                <svg th:replace="~{fragments/icones :: turma('size-5')}"></svg>
+                Turmas
+            </a>
+            <a th:href="@{/professores}" class="ui-nav-link" th:classappend="${ativo == 'professores'} ? 'ativo'">
+                <svg th:replace="~{fragments/icones :: professor('size-5')}"></svg>
+                Professores
+            </a>
+        </nav>
+
+        <!-- Tema + usuário logado + sair -->
+        <div class="space-y-2 p-3">
+            <button type="button" onclick="alternarTema(this)" class="ui-tema-btn ui-nav-link w-full" aria-label="Alternar modo claro/escuro">
+                <svg th:replace="~{fragments/icones :: lua('ui-lua size-5')}"></svg>
+                <svg th:replace="~{fragments/icones :: sol('ui-sol size-5')}"></svg>
+                <span class="ui-txt-escuro">Modo escuro</span>
+                <span class="ui-txt-claro">Modo claro</span>
+            </button>
+
+            <div class="ui-card flex items-center gap-3 px-3 py-2.5">
+                <span class="ui-avatar ui-avatar-gradiente size-9 text-sm"
+                      th:text="${session.usuarioNome != null and !#strings.isEmpty(session.usuarioNome)} ? ${#strings.toUpperCase(#strings.substring(session.usuarioNome, 0, 1))} : '?'">U</span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-semibold" th:text="${session.usuarioNome}">Usuário</p>
+                    <p class="flex items-center gap-1.5 text-xs" style="color: var(--green)">
+                        <span class="relative flex size-2">
+                            <span class="absolute inline-flex size-full animate-ping rounded-full opacity-60" style="background: var(--green)"></span>
+                            <span class="relative inline-flex size-2 rounded-full" style="background: var(--green)"></span>
+                        </span>
+                        Conectado
+                    </p>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" title="Sair" aria-label="Sair" class="ui-icon-btn ui-icon-btn-danger">
+                        <svg th:replace="~{fragments/icones :: sair('size-5')}"></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        // Abre/fecha o menu no celular
+        function alternarMenu() {
+            document.getElementById('menu-lateral').classList.toggle('-translate-x-full');
+            document.getElementById('menu-fundo').classList.toggle('hidden');
+        }
+
+        // Filtro de busca das tabelas/listas:
+        // <input data-filtro="#id-da-lista"> filtra os itens que têm [data-item]
+        document.addEventListener('input', function (e) {
+            const alvo = e.target.dataset.filtro;
+            if (!alvo) return;
+            const termo = e.target.value.toLowerCase().trim();
+            document.querySelectorAll(alvo + ' [data-item]').forEach(function (item) {
+                item.style.display = item.textContent.toLowerCase().includes(termo) ? '' : 'none';
+            });
+        });
+    </script>
+</div>
+
+<!-- =========================================================
+     MENSAGENS de sucesso / erro (vindas do controller)
+     Uso: <div th:replace="~{fragments/layout :: alertas}"></div>
+     ========================================================= -->
+<div th:fragment="alertas">
+    <div th:if="${sucesso}" class="ui-alerta ui-alerta-ok mb-6">
+        <svg th:replace="~{fragments/icones :: check('size-5 shrink-0')}"></svg>
+        <span th:text="${sucesso}">Salvo com sucesso.</span>
+    </div>
+    <div th:if="${erro}" class="ui-alerta ui-alerta-erro mb-6">
+        <svg th:replace="~{fragments/icones :: alerta('size-5 shrink-0')}"></svg>
+        <span th:text="${erro}">Algo deu errado.</span>
+    </div>
+</div>
+
+</body>
+</html>
