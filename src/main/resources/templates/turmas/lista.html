@@ -48,7 +48,9 @@
                           th:classappend="${t.turno == 'Manhã'} ? 'ui-tom-amber' : (${t.turno == 'Tarde'} ? 'ui-tom-sky' : 'ui-tom-violet')">Turno</span>
                 </div>
 
-                <h2 class="ui-display relative mt-5 text-xl font-bold" th:text="${t.nome}">Nome da turma</h2>
+                <h2 class="ui-display relative mt-5 text-xl font-bold">
+                    <a th:href="@{/turmas/{id}(id=${t.id})}" th:text="${t.nome}" class="transition hover:text-[var(--primary-text)]">Nome da turma</a>
+                </h2>
                 <p class="ui-muted relative mt-1 flex items-center gap-1.5 text-sm">
                     <svg th:replace="~{fragments/icones :: professor('size-4')}"></svg>
                     <span th:text="${t.professor != null} ? ${t.professor.nome} : 'Sem professor'">Professor</span>
@@ -57,6 +59,23 @@
                 <div class="ui-divider relative mt-6 flex items-center justify-between border-t pt-4 text-sm">
                     <span class="ui-muted">Alunos</span>
                     <span class="ui-badge ui-tom-primary" th:text="${#lists.size(t.alunos)}">0</span>
+                </div>
+
+                <div class="relative mt-4 flex items-center gap-2">
+                    <a th:href="@{/turmas/{id}(id=${t.id})}" class="ui-btn ui-btn-secondary ui-btn-sm flex-1">
+                        Abrir turma
+                        <svg th:replace="~{fragments/icones :: seta('ui-seta size-4')}"></svg>
+                    </a>
+                    <a th:href="@{/turmas/{id}/editar(id=${t.id})}" class="ui-icon-btn" title="Editar" aria-label="Editar">
+                        <svg th:replace="~{fragments/icones :: lapis('size-[18px]')}"></svg>
+                    </a>
+                    <form th:action="@{/turmas/{id}/excluir(id=${t.id})}" method="post"
+                          th:attr="data-confirmar=${#lists.isEmpty(t.alunos)} ? 'A turma ' + ${t.nome} + ' será excluída permanentemente.' : 'A turma ' + ${t.nome} + ' será excluída e ' + ${#lists.size(t.alunos)} + ' aluno(s) ficarão sem turma (os alunos não são apagados).'"
+                          data-titulo="Excluir turma?">
+                        <button type="submit" class="ui-icon-btn ui-icon-btn-danger" title="Excluir" aria-label="Excluir">
+                            <svg th:replace="~{fragments/icones :: lixeira('size-[18px]')}"></svg>
+                        </button>
+                    </form>
                 </div>
             </article>
         </div>

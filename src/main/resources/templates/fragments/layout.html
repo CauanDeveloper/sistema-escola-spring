@@ -173,6 +173,19 @@
         }
         .ui-btn-secondary:hover { transform: translateY(-2px); border-color: var(--border-strong); background: var(--surface-hover); }
 
+        .ui-btn-danger {
+            color: #fff;
+            background: linear-gradient(120deg, #ef4444, #e11d48);
+            box-shadow: 0 10px 26px -10px rgba(225, 29, 72, .65);
+        }
+        .ui-btn-danger:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -10px rgba(225, 29, 72, .8); }
+        .ui-btn-sm { padding: .45rem .8rem; font-size: .8rem; border-radius: .7rem; }
+        .ui-tom-red { background: var(--red-soft); color: var(--red); }
+
+        /* janelinha de confirmação */
+        .ui-modal { animation: ui-aparece .3s cubic-bezier(.2, .8, .2, 1) both; }
+        .ui-modal-fundo { animation: ui-fade .25s ease both; }
+        @keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
         .ui-btn-block { width: 100%; }
         .ui-btn-lg { padding: .85rem 1.25rem; font-size: .95rem; }
 
@@ -500,7 +513,67 @@
         </div>
     </aside>
 
+    <!-- Janelinha de confirmação (usada pelos formulários com data-confirmar) -->
+    <div id="modal-confirmar" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="ui-overlay ui-modal-fundo absolute inset-0" onclick="fecharConfirmacao()"></div>
+        <div class="ui-card ui-modal relative w-full max-w-md p-6 sm:p-7">
+            <div class="flex items-start gap-4">
+                <span class="ui-tile ui-tom-red size-12">
+                    <svg th:replace="~{fragments/icones :: lixeira('size-6')}"></svg>
+                </span>
+                <div class="min-w-0">
+                    <h3 id="modal-titulo" class="ui-display text-lg font-bold">Tem certeza?</h3>
+                    <p id="modal-mensagem" class="ui-muted mt-1 text-sm leading-relaxed">Essa ação não pode ser desfeita.</p>
+                </div>
+            </div>
+            <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" class="ui-btn ui-btn-secondary" onclick="fecharConfirmacao()">Cancelar</button>
+                <button type="button" id="modal-confirmar-btn" class="ui-btn ui-btn-danger">
+                    <svg th:replace="~{fragments/icones :: lixeira('size-4')}"></svg>
+                    <span id="modal-botao-texto">Excluir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Confirmação antes de excluir/remover:
+        // <form data-confirmar="Mensagem" data-titulo="Título" data-botao="Texto do botão">
+        var formularioPendente = null;
+
+        function fecharConfirmacao() {
+            var modal = document.getElementById('modal-confirmar');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            formularioPendente = null;
+        }
+
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form.dataset.confirmar) return;
+            e.preventDefault();
+            formularioPendente = form;
+            document.getElementById('modal-titulo').textContent = form.dataset.titulo || 'Tem certeza?';
+            document.getElementById('modal-mensagem').textContent = form.dataset.confirmar;
+            document.getElementById('modal-botao-texto').textContent = form.dataset.botao || 'Excluir';
+            var modal = document.getElementById('modal-confirmar');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('modal-confirmar-btn').focus();
+        });
+
+        document.getElementById('modal-confirmar-btn').addEventListener('click', function () {
+            if (formularioPendente) {
+                var form = formularioPendente;
+                formularioPendente = null;
+                form.submit();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') fecharConfirmacao();
+        });
+
         // Abre/fecha o menu no celular
         function alternarMenu() {
             document.getElementById('menu-lateral').classList.toggle('-translate-x-full');

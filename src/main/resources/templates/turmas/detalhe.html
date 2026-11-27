@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${turma.nome})}"></head>
+<body class="ui-body min-h-screen font-sans antialiased">
+
+<div th:replace="~{fragments/layout :: menu('turmas')}"></div>
+
+<main class="lg:pl-64">
+    <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+
+        <a th:href="@{/turmas}" class="ui-anim ui-muted group inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-[var(--text)]">
+            <svg th:replace="~{fragments/icones :: voltar('size-4 transition group-hover:-translate-x-1')}"></svg> Voltar para turmas
+        </a>
+
+        <!-- Cabeçalho da turma -->
+        <section class="ui-anim ui-card relative mt-5 overflow-hidden p-6 sm:p-8" style="--i: 1">
+            <div class="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full opacity-70 blur-3xl" style="background: var(--amber-soft)"></div>
+
+            <div class="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex items-start gap-4">
+                    <span class="ui-tile ui-tom-amber size-14">
+                        <svg th:replace="~{fragments/icones :: turma('size-7')}"></svg>
+                    </span>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="ui-display text-3xl font-extrabold" th:text="${turma.nome}">Turma</h1>
+                            <span th:if="${turma.turno != null and !#strings.isEmpty(turma.turno)}" th:text="${turma.turno}"
+                                  class="ui-badge"
+                                  th:classappend="${turma.turno == 'Manhã'} ? 'ui-tom-amber' : (${turma.turno == 'Tarde'} ? 'ui-tom-sky' : 'ui-tom-violet')">Turno</span>
+                        </div>
+                        <p class="ui-muted mt-2 flex items-center gap-1.5 text-sm">
+                            <svg th:replace="~{fragments/icones :: professor('size-4')}"></svg>
+                            <span th:if="${turma.professor != null}">Prof. <strong style="color: var(--text)" th:text="${turma.professor.nome}">Professor</strong></span>
+                            <span th:if="${turma.professor == null}">Sem professor ·
+                                <a th:href="@{/turmas/{id}/editar(id=${turma.id})}" class="ui-primary-text font-semibold hover:underline hover:underline-offset-4">definir professor</a>
+                            </span>
+                        </p>
+                        <p class="ui-muted mt-1 flex items-center gap-1.5 text-sm">
+                            <svg th:replace="~{fragments/icones :: aluno('size-4')}"></svg>
+                            <span><strong style="color: var(--text)" th:text="${#lists.size(alunosDaTurma)}">0</strong> aluno(s) na turma</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5">
+                    <a th:href="@{/turmas/{id}/editar(id=${turma.id})}" class="ui-btn ui-btn-secondary">
+                        <svg th:replace="~{fragments/icones :: lapis('size-4')}"></svg> Editar turma
+                    </a>
+                    <form th:action="@{/turmas/{id}/excluir(id=${turma.id})}" method="post"
+                          th:attr="data-confirmar=${#lists.isEmpty(alunosDaTurma)} ? 'A turma ' + ${turma.nome} + ' será excluída permanentemente.' : 'A turma ' + ${turma.nome} + ' será excluída e ' + ${#lists.size(alunosDaTurma)} + ' aluno(s) ficarão sem turma (os alunos não são apagados).'"
+                          data-titulo="Excluir turma?">
+                        <button type="submit" class="ui-btn ui-btn-danger">
+                            <svg th:replace="~{fragments/icones :: lixeira('size-4')}"></svg> Excluir
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <div class="mt-6">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-5">
+
+            <!-- Alunos da turma -->
+            <section class="ui-anim ui-card overflow-hidden lg:col-span-3" style="--i: 2">
+                <div class="ui-card-head flex items-center justify-between px-6 py-4">
+                    <h2 class="ui-display font-bold">Alunos da turma</h2>
+                    <span class="ui-badge ui-tom-primary" th:text="${#lists.size(alunosDaTurma)}">0</span>
+                </div>
+
+                <ul th:if="${!#lists.isEmpty(alunosDaTurma)}" class="p-2">
+                    <li th:each="a, s : ${alunosDaTurma}" class="ui-anim flex items-center gap-3 rounded-xl px-4 py-3 transition hover:bg-[var(--surface-hover)]"
+                        th:style="'--i:' + ${s.index + 3}">
+                        <span class="ui-avatar ui-avatar-gradiente size-10 text-sm"
+                              th:text="${#strings.toUpperCase(#strings.substring(a.nome, 0, 1))}">A</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold" th:text="${a.nome}">Aluno</p>
+                            <p class="ui-subtle truncate text-xs"
+                               th:text="${a.matricula != null and !#strings.isEmpty(a.matricula)} ? 'Matrícula ' + ${a.matricula} : (${a.email != null and !#strings.isEmpty(a.email)} ? ${a.email} : 'Sem dados')">dados</p>
+                        </div>
+                        <a th:href="@{/alunos/{id}/editar(id=${a.id})} + '#turma'" class="ui-icon-btn" title="Transferir para outra turma" aria-label="Transferir para outra turma">
+                            <svg th:replace="~{fragments/icones :: transferir('size-[18px]')}"></svg>
+                        </a>
+                        <form th:action="@{/turmas/{id}/alunos/{alunoId}/remover(id=${turma.id}, alunoId=${a.id})}" method="post"
+                              th:attr="data-confirmar=${a.nome} + ' sairá desta turma e ficará sem turma. O aluno não é apagado.'"
+                              data-titulo="Remover da turma?" data-botao="Remover">
+                            <button type="submit" class="ui-icon-btn ui-icon-btn-danger" title="Remover da turma" aria-label="Remover da turma">
+                                <svg th:replace="~{fragments/icones :: remover('size-[18px]')}"></svg>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+
+                <div th:if="${#lists.isEmpty(alunosDaTurma)}" class="px-6 py-14 text-center">
+                    <span class="ui-anim-escala ui-tile ui-tom-primary mx-auto size-12">
+                        <svg th:replace="~{fragments/icones :: aluno('size-6')}"></svg>
+                    </span>
+                    <p class="ui-muted mt-4 text-sm">Nenhum aluno nesta turma ainda.</p>
+                    <p class="ui-subtle mt-1 text-xs">Use o quadro "Adicionar aluno" para incluir.</p>
+                </div>
+            </section>
+
+            <!-- Adicionar aluno -->
+            <section class="ui-anim ui-card h-fit lg:col-span-2" style="--i: 3">
+                <div class="ui-card-head px-6 py-4">
+                    <h2 class="ui-display font-bold">Adicionar aluno</h2>
+                    <p class="ui-subtle mt-0.5 text-xs">Se o aluno já estiver em outra turma, ele será transferido para esta.</p>
+                </div>
+
+                <form th:if="${!#lists.isEmpty(alunosDisponiveis)}" th:action="@{/turmas/{id}/alunos(id=${turma.id})}" method="post" class="space-y-4 p-6">
+                    <div>
+                        <label for="alunoId" class="ui-label">Aluno</label>
+                        <select id="alunoId" name="alunoId" required class="ui-input">
+                            <option value="" disabled selected>Escolha um aluno...</option>
+                            <option th:each="a : ${alunosDisponiveis}" th:value="${a.id}"
+                                    th:text="${a.nome} + (${a.turma != null} ? ' · está na ' + ${a.turma.nome} : ' · sem turma')">Aluno</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="ui-btn ui-btn-primary ui-btn-block">
+                        <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Adicionar à turma
+                    </button>
+                </form>
+
+                <div th:if="${#lists.isEmpty(alunosDisponiveis)}" class="p-6 text-center">
+                    <p class="ui-muted text-sm">Todos os alunos já estão nesta turma.</p>
+                    <a th:href="@{/alunos/novo}" class="ui-btn ui-btn-secondary ui-btn-sm mt-4">
+                        <svg th:replace="~{fragments/icones :: mais('ui-gira size-4')}"></svg> Cadastrar aluno
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

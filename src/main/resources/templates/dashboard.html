@@ -111,7 +111,7 @@
                 <ul th:if="${!#lists.isEmpty(turmas)}" class="space-y-5 px-6 py-5">
                     <li th:each="t : ${turmas}">
                         <div class="flex items-baseline justify-between gap-3 text-sm">
-                            <span class="truncate font-semibold" th:text="${t.nome}">Turma</span>
+                            <a th:href="@{/turmas/{id}(id=${t.id})}" class="truncate font-semibold transition hover:text-[var(--primary-text)]" th:text="${t.nome}">Turma</a>
                             <span class="ui-muted shrink-0">
                                 <span class="font-bold" style="color: var(--text)" th:text="${#lists.size(t.alunos)}">0</span>
                                 <span th:text="${#lists.size(t.alunos) == 1} ? 'aluno' : 'alunos'">alunos</span>

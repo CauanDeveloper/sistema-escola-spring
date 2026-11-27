@@ -44,6 +44,7 @@
                             <th class="px-6 py-3">Aluno</th>
                             <th class="px-6 py-3">Matrícula</th>
                             <th class="px-6 py-3">Turma</th>
+                            <th class="px-6 py-3 text-right">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -63,6 +64,23 @@
                             <td class="whitespace-nowrap px-6 py-4">
                                 <span th:if="${a.turma != null}" th:text="${a.turma.nome}" class="ui-badge ui-tom-primary">Turma</span>
                                 <span th:if="${a.turma == null}" class="ui-badge ui-tom-neutro">Sem turma</span>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a th:href="@{/alunos/{id}/editar(id=${a.id})} + '#turma'" class="ui-icon-btn" title="Transferir de turma" aria-label="Transferir de turma">
+                                        <svg th:replace="~{fragments/icones :: transferir('size-[18px]')}"></svg>
+                                    </a>
+                                    <a th:href="@{/alunos/{id}/editar(id=${a.id})}" class="ui-icon-btn" title="Editar" aria-label="Editar">
+                                        <svg th:replace="~{fragments/icones :: lapis('size-[18px]')}"></svg>
+                                    </a>
+                                    <form th:action="@{/alunos/{id}/excluir(id=${a.id})}" method="post"
+                                          th:attr="data-confirmar='O aluno ' + ${a.nome} + ' será excluído permanentemente.'"
+                                          data-titulo="Excluir aluno?">
+                                        <button type="submit" class="ui-icon-btn ui-icon-btn-danger" title="Excluir" aria-label="Excluir">
+                                            <svg th:replace="~{fragments/icones :: lixeira('size-[18px]')}"></svg>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     </tbody>

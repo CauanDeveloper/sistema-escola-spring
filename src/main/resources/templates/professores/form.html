@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Novo professor')}"></head>
+<head th:replace="~{fragments/layout :: head(${professor.id == null} ? 'Novo professor' : 'Editar professor')}"></head>
 <body class="ui-body min-h-screen font-sans antialiased">
 
 <div th:replace="~{fragments/layout :: menu('professores')}"></div>
 
-<main class="lg:pl-64">
+<main class="lg:pl-64" th:with="editando=${professor.id != null}">
     <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
 
         <a th:href="@{/professores}" class="ui-anim ui-muted group inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-[var(--text)]">
@@ -17,12 +17,13 @@
                 <svg th:replace="~{fragments/icones :: professor('size-6')}"></svg>
             </span>
             <div>
-                <h1 class="ui-display text-3xl font-extrabold">Cadastrar professor</h1>
-                <p class="ui-muted mt-0.5 text-sm">Preencha os dados do professor.</p>
+                <h1 class="ui-display text-3xl font-extrabold" th:text="${editando} ? 'Editar professor' : 'Cadastrar professor'">Cadastrar professor</h1>
+                <p class="ui-muted mt-0.5 text-sm" th:text="${editando} ? 'Altere os dados do professor.' : 'Preencha os dados do professor.'">Preencha os dados do professor.</p>
             </div>
         </div>
 
-        <form th:action="@{/professores}" th:object="${professor}" method="post" class="ui-anim ui-card mt-8" style="--i: 2">
+        <form th:action="${editando} ? @{/professores/{id}(id=${professor.id})} : @{/professores}" th:object="${professor}" method="post"
+              class="ui-anim ui-card mt-8" style="--i: 2">
 
             <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
                 <div class="sm:col-span-2">
@@ -47,7 +48,8 @@
             <div class="ui-card-foot flex flex-col-reverse gap-3 px-6 py-4 sm:flex-row sm:justify-end sm:px-8">
                 <a th:href="@{/professores}" class="ui-btn ui-btn-secondary">Cancelar</a>
                 <button type="submit" class="ui-btn ui-btn-primary">
-                    <svg th:replace="~{fragments/icones :: check('size-4')}"></svg> Salvar professor
+                    <svg th:replace="~{fragments/icones :: check('size-4')}"></svg>
+                    <span th:text="${editando} ? 'Salvar alterações' : 'Salvar professor'">Salvar professor</span>
                 </button>
             </div>
         </form>

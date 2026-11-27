@@ -44,6 +44,7 @@
                             <th class="px-6 py-3">Professor</th>
                             <th class="px-6 py-3">Disciplina</th>
                             <th class="px-6 py-3">Turmas</th>
+                            <th class="px-6 py-3 text-right">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,6 +67,20 @@
                                 <div class="flex flex-wrap gap-1.5">
                                     <span th:each="t : ${p.turmas}" th:text="${t.nome}" class="ui-badge ui-tom-amber">Turma</span>
                                     <span th:if="${#lists.isEmpty(p.turmas)}" class="ui-badge ui-tom-neutro">Nenhuma</span>
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a th:href="@{/professores/{id}/editar(id=${p.id})}" class="ui-icon-btn" title="Editar" aria-label="Editar">
+                                        <svg th:replace="~{fragments/icones :: lapis('size-[18px]')}"></svg>
+                                    </a>
+                                    <form th:action="@{/professores/{id}/excluir(id=${p.id})}" method="post"
+                                          th:attr="data-confirmar=${#lists.isEmpty(p.turmas)} ? 'O professor ' + ${p.nome} + ' será excluído permanentemente.' : 'O professor ' + ${p.nome} + ' será excluído e ' + ${#lists.size(p.turmas)} + ' turma(s) ficarão sem professor.'"
+                                          data-titulo="Excluir professor?">
+                                        <button type="submit" class="ui-icon-btn ui-icon-btn-danger" title="Excluir" aria-label="Excluir">
+                                            <svg th:replace="~{fragments/icones :: lixeira('size-[18px]')}"></svg>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
